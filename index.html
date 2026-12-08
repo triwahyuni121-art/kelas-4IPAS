@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Sains Kelas IV SD - Energi & Siklus Air</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (ramah anak) & Nunito -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js untuk Efek Suara Edukatif -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f9ff;
+            background-image: radial-gradient(#bae6fd 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+            overflow-x: hidden;
+        }
+        h1, h2, h3, .font-kids {
+            font-family: 'Fredoka', sans-serif;
+        }
+        /* Animasi Kustom */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.5); }
+            50% { box-shadow: 0 0 0 10px rgba(59, 130, 246, 0); }
+        }
+        .btn-3d {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+        }
+        .btn-3d:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0,0,0,0.2);
+        }
+        /* Transisi Tab */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.35s ease-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #e0f2fe; }
+        ::-webkit-scrollbar-thumb { background: #38bdf8; border-radius: 99px; }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- NAVBAR / HEADER -->
+    <header class="bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-600 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-400 text-slate-900 w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shadow-md font-bold animate-float">
+                    <i class="fa-solid fa-rocket"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-wide leading-tight">Petualangan IPAS Kelas IV</h1>
+                    <p class="text-xs text-sky-100 font-medium">Transformasi Energi & Siklus Air</p>
+                </div>
+            </div>
+
+            <!-- Kontrol Suara & Pengaturan Guru -->
+            <div class="flex items-center gap-2">
+                <button onclick="toggleSound()" id="soundBtn" class="bg-white/20 hover:bg-white/30 px-3 py-2 rounded-xl text-sm font-bold flex items-center gap-1.5 transition" title="Suara Efek">
+                    <i class="fa-solid fa-volume-high" id="soundIcon"></i>
+                    <span class="hidden sm:inline">Suara: ON</span>
+                </button>
+                <button onclick="openTeacherModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 px-3.5 py-2 rounded-xl text-sm font-extrabold flex items-center gap-1.5 shadow transition btn-3d">
+                    <i class="fa-solid fa-gear"></i>
+                    <span>Menu Guru & Panduan</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- MENU NAVIGASI UTAMA -->
+        <nav class="bg-blue-800/40 backdrop-blur-sm border-t border-white/15">
+            <div class="max-w-6xl mx-auto px-2 py-2 flex overflow-x-auto gap-1.5 sm:justify-center no-scrollbar">
+                <button onclick="switchTab('beranda')" id="nav-beranda" class="nav-btn active-nav bg-white text-blue-700 px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap flex items-center gap-2 shadow-sm transition">
+                    <i class="fa-solid fa-house"></i> Beranda
+                </button>
+                <button onclick="switchTab('materi')" id="nav-materi" class="nav-btn text-white hover:bg-white/15 px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap flex items-center gap-2 transition">
+                    <i class="fa-solid fa-book-open"></i> 1. Materi Belajar
+                </button>
+                <button onclick="switchTab('game')" id="nav-game" class="nav-btn text-white hover:bg-white/15 px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap flex items-center gap-2 transition">
+                    <i class="fa-solid fa-gamepad"></i> 2. Permainan Seru
+                </button>
+                <button onclick="switchTab('kuis')" id="nav-kuis" class="nav-btn text-white hover:bg-white/15 px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap flex items-center gap-2 transition">
+                    <i class="fa-solid fa-puzzle-piece"></i> 3. Kuis Latihan
+                </button>
+                <button onclick="switchTab('evaluasi')" id="nav-evaluasi" class="nav-btn text-white hover:bg-white/15 px-4 py-2 rounded-xl font-bold text-sm whitespace-nowrap flex items-center gap-2 transition">
+                    <i class="fa-solid fa-award"></i> 4. Evaluasi Akhir
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6">
+
+        <!-- ==================== TAB 0: BERANDA ==================== -->
+        <section id="tab-beranda" class="tab-content active">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border-4 border-sky-200 text-center relative overflow-hidden">
+                <div class="inline-block bg-sky-100 text-sky-700 font-bold px-4 py-1.5 rounded-full text-sm mb-4">
+                    <i class="fa-solid fa-star text-amber-400 mr-1"></i> Kurikulum Merdeka - IPAS Kelas IV SD
+                </div>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-800 mb-3">
+                    Halo, Ilmuwan Cilik! <span class="text-blue-600">Siap Bertualang?</span>
+                </h2>
+                <p class="text-slate-600 max-w-2xl mx-auto text-base sm:text-lg mb-8 leading-relaxed">
+                    Hari ini kita akan menjelajahi rahasia <strong>Perubahan Bentuk Energi</strong> di sekitar kita dan bagaimana <strong>Siklus Air</strong> menjaga bumi tetap segar. Ayo mulai dari membaca materi, bermain game, hingga mengerjakan evaluasi!
+                </p>
+
+                <!-- Kartu Akses Cepat -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-left mb-8">
+                    <div onclick="switchTab('materi')" class="cursor-pointer bg-gradient-to-br from-emerald-50 to-teal-100 border-2 border-emerald-300 p-5 rounded-2xl hover:scale-105 transition shadow-sm">
+                        <div class="w-12 h-12 bg-emerald-500 text-white rounded-xl flex items-center justify-center text-2xl mb-3 shadow">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <h3 class="font-bold text-lg text-emerald-900">Materi Interaktif</h3>
+                        <p class="text-xs text-emerald-700 mt-1">Klik alat elektronik dan lihat perubahan energinya secara langsung!</p>
+                    </div>
+
+                    <div onclick="switchTab('game')" class="cursor-pointer bg-gradient-to-br from-amber-50 to-orange-100 border-2 border-amber-300 p-5 rounded-2xl hover:scale-105 transition shadow-sm">
+                        <div class="w-12 h-12 bg-amber-500 text-white rounded-xl flex items-center justify-center text-2xl mb-3 shadow">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <h3 class="font-bold text-lg text-amber-900">Game Susun Energi</h3>
+                        <p class="text-xs text-amber-800 mt-1">Cocokkan sumber energi dan kumpulkan skor tertinggi!</p>
+                    </div>
+
+                    <div onclick="switchTab('kuis')" class="cursor-pointer bg-gradient-to-br from-purple-50 to-fuchsia-100 border-2 border-purple-300 p-5 rounded-2xl hover:scale-105 transition shadow-sm">
+                        <div class="w-12 h-12 bg-purple-500 text-white rounded-xl flex items-center justify-center text-2xl mb-3 shadow">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+                        <h3 class="font-bold text-lg text-purple-900">Kuis Latihan</h3>
+                        <p class="text-xs text-purple-800 mt-1">Uji pemahamanmu dengan soal bergambar dan pembahasan instan.</p>
+                    </div>
+
+                    <div onclick="switchTab('evaluasi')" class="cursor-pointer bg-gradient-to-br from-blue-50 to-indigo-100 border-2 border-blue-300 p-5 rounded-2xl hover:scale-105 transition shadow-sm">
+                        <div class="w-12 h-12 bg-blue-600 text-white rounded-xl flex items-center justify-center text-2xl mb-3 shadow">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </div>
+                        <h3 class="font-bold text-lg text-blue-900">Evaluasi Akhir</h3>
+                        <p class="text-xs text-blue-800 mt-1">Kerjakan tes akhir dan kirim nilaimu otomatis ke guru!</p>
+                    </div>
+                </div>
+
+                <!-- Status Koneksi Spreadsheet -->
+                <div id="spreadsheetStatusBadge" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-300">
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                    <span>Status Spreadsheet: Belum diatur (Klik "Menu Guru & Panduan" untuk menghubungkan)</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 1: MATERI BELAJAR ==================== -->
+        <section id="tab-materi" class="tab-content">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-emerald-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6 border-b pb-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 bg-emerald-100 px-3 py-1 rounded-full">Topik 1 & 2</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-2">Transformasi Energi & Siklus Air</h2>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="showMateriSub('energi')" id="subBtn-energi" class="bg-emerald-600 text-white px-4 py-2 rounded-xl font-bold text-sm shadow">
+                            ⚡ Perubahan Energi
+                        </button>
+                        <button onclick="showMateriSub('air')" id="subBtn-air" class="bg-slate-200 text-slate-700 px-4 py-2 rounded-xl font-bold text-sm">
+                            💧 Siklus Air
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SUB MATERI A: TRANSFORMASI ENERGI -->
+                <div id="materi-energi">
+                    <div class="bg-amber-50 border-l-4 border-amber-400 p-4 rounded-r-2xl mb-6">
+                        <p class="text-slate-700 font-semibold">
+                            💡 <strong>Tahukah kamu?</strong> Energi tidak dapat diciptakan atau dimusnahkan, tetapi energi bisa <strong>berubah bentuk</strong> dari satu bentuk ke bentuk lainnya! Klik benda di bawah ini untuk melihat perubahan energinya:
+                        </p>
+                    </div>
+
+                    <!-- Simulator Benda Interaktif -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                        <button onclick="inspectEnergy('kipas')" class="energy-card p-4 rounded-2xl border-2 border-sky-200 bg-sky-50 hover:bg-sky-100 text-center transition">
+                            <div class="text-4xl mb-2">🌀</div>
+                            <div class="font-bold text-slate-800">Kipas Angin</div>
+                        </button>
+                        <button onclick="inspectEnergy('setrika')" class="energy-card p-4 rounded-2xl border-2 border-rose-200 bg-rose-50 hover:bg-rose-100 text-center transition">
+                            <div class="text-4xl mb-2">♨️</div>
+                            <div class="font-bold text-slate-800">Setrika Listrik</div>
+                        </button>
+                        <button onclick="inspectEnergy('senter')" class="energy-card p-4 rounded-2xl border-2 border-amber-200 bg-amber-50 hover:bg-amber-100 text-center transition">
+                            <div class="text-4xl mb-2">🔦</div>
+                            <div class="font-bold text-slate-800">Lampu Senter</div>
+                        </button>
+                        <button onclick="inspectEnergy('fotosintesis')" class="energy-card p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-center transition">
+                            <div class="text-4xl mb-2">🌱</div>
+                            <div class="font-bold text-slate-800">Fotosintesis</div>
+                        </button>
+                    </div>
+
+                    <!-- Kotak Hasil Inspeksi Energi -->
+                    <div id="energyDisplayBox" class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white p-6 rounded-2xl shadow-lg mb-6">
+                        <div class="flex flex-col sm:flex-row items-center gap-5">
+                            <div id="energyIcon" class="text-6xl bg-white/20 w-24 h-24 rounded-2xl flex items-center justify-center shrink-0">🌀</div>
+                            <div>
+                                <h3 id="energyTitle" class="text-2xl font-bold mb-1">Kipas Angin</h3>
+                                <div id="energyFormula" class="inline-block bg-amber-400 text-slate-900 font-extrabold px-3 py-1 rounded-lg text-sm mb-2">
+                                    Energi Listrik ➔ Energi Gerak
+                                </div>
+                                <p id="energyDesc" class="text-sky-100 text-sm sm:text-base">
+                                    Saat kabel kipas angin dicolokkan ke stopkontak, arus listrik memutar motor di dalam kipas sehingga baling-baling bergerak dan menghasilkan angin sejuk.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB MATERI B: SIKLUS AIR -->
+                <div id="materi-air" class="hidden">
+                    <div class="bg-sky-50 border-l-4 border-sky-500 p-4 rounded-r-2xl mb-6">
+                        <p class="text-slate-700 font-semibold">
+                            🌧️ <strong>Mengapa air di bumi tidak pernah habis?</strong> Karena air mengalami perputaran terus-menerus yang disebut <strong>Siklus Air (Hidrologi)</strong>. Klik setiap tahapan di bawah ini!
+                        </p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-6">
+                        <button onclick="inspectWater(1)" class="p-4 rounded-2xl bg-amber-100 border-2 border-amber-300 hover:scale-105 transition text-center">
+                            <div class="text-3xl mb-1">☀️🌊</div>
+                            <div class="font-extrabold text-amber-900">1. Evaporasi</div>
+                            <div class="text-xs text-amber-800">(Penguapan)</div>
+                        </button>
+                        <button onclick="inspectWater(2)" class="p-4 rounded-2xl bg-slate-100 border-2 border-slate-300 hover:scale-105 transition text-center">
+                            <div class="text-3xl mb-1">☁️❄️</div>
+                            <div class="font-extrabold text-slate-900">2. Kondensasi</div>
+                            <div class="text-xs text-slate-700">(Pengembunan)</div>
+                        </button>
+                        <button onclick="inspectWater(3)" class="p-4 rounded-2xl bg-blue-100 border-2 border-blue-300 hover:scale-105 transition text-center">
+                            <div class="text-3xl mb-1">🌧️💧</div>
+                            <div class="font-extrabold text-blue-900">3. Presipitasi</div>
+                            <div class="text-xs text-blue-800">(Hujan)</div>
+                        </button>
+                        <button onclick="inspectWater(4)" class="p-4 rounded-2xl bg-emerald-100 border-2 border-emerald-300 hover:scale-105 transition text-center">
+                            <div class="text-3xl mb-1">🌱⛰️</div>
+                            <div class="font-extrabold text-emerald-900">4. Infiltrasi</div>
+                            <div class="text-xs text-emerald-800">(Penyerapan)</div>
+                        </button>
+                    </div>
+
+                    <div id="waterDisplayBox" class="bg-sky-700 text-white p-6 rounded-2xl shadow-lg">
+                        <h3 id="waterTitle" class="text-xl font-bold mb-2">1. Evaporasi (Penguapan)</h3>
+                        <p id="waterDesc" class="text-sky-100">
+                            Air di laut, sungai, dan danau menguap ke udara karena terkena panas sinar matahari. Uap air tersebut naik menuju atmosfer.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-end">
+                    <button onclick="switchTab('game')" class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-extrabold px-6 py-3 rounded-2xl shadow btn-3d flex items-center gap-2">
+                        <span>Lanjut ke Permainan Seru</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: PERMAINAN EDUKATIF ==================== -->
+        <section id="tab-game" class="tab-content">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-amber-300">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700 bg-amber-100 px-3 py-1 rounded-full">Mini Game IPAS</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">Tebak Perubahan Energi!</h2>
+                        <p class="text-sm text-slate-600">Pilih perubahan energi yang tepat sebelum waktu habis!</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="bg-blue-100 text-blue-800 px-4 py-2 rounded-2xl font-extrabold text-lg">
+                            Skor: <span id="gameScore">0</span>
+                        </div>
+                        <div class="bg-rose-100 text-rose-800 px-4 py-2 rounded-2xl font-extrabold text-lg">
+                            Nyawa: <span id="gameLives">❤️❤️❤️</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Area Permainan -->
+                <div id="gameContainer" class="bg-gradient-to-b from-indigo-900 to-blue-900 text-white rounded-3xl p-6 sm:p-10 text-center shadow-inner relative overflow-hidden">
+                    <div id="gameStartScreen">
+                        <div class="text-6xl mb-4 animate-bounce">🎮</div>
+                        <h3 class="text-2xl font-bold mb-2">Siap Menguji Kecepatan Berpikirmu?</h3>
+                        <p class="text-sky-200 max-w-md mx-auto mb-6 text-sm">
+                            Kamu akan melihat sebuah benda atau peristiwa. Klik tombol perubahan energi yang paling tepat!
+                        </p>
+                        <button onclick="startGame()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-lg px-8 py-4 rounded-2xl shadow-lg btn-3d">
+                            <i class="fa-solid fa-play mr-2"></i> Mulai Bermain!
+                        </button>
+                    </div>
+
+                    <div id="gamePlayScreen" class="hidden">
+                        <div class="inline-block bg-white/15 px-4 py-1 rounded-full text-xs font-bold mb-4">
+                            Ronde <span id="gameRound">1</span> dari 6
+                        </div>
+                        <div id="gameItemEmoji" class="text-7xl mb-3">🎸</div>
+                        <h3 id="gameItemName" class="text-2xl sm:text-3xl font-extrabold text-amber-300 mb-6">Gitar yang Dipetik</h3>
+
+                        <div id="gameOptions" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto">
+                            <!-- Tombol pilihan diisi lewat JS -->
+                        </div>
+                        <div id="gameFeedback" class="mt-4 font-bold text-lg h-7"></div>
+                    </div>
+
+                    <div id="gameEndScreen" class="hidden">
+                        <div class="text-6xl mb-3">🏆</div>
+                        <h3 class="text-3xl font-extrabold text-amber-300 mb-2">Permainan Selesai!</h3>
+                        <p class="text-lg mb-4">Skor Akhirmu: <span id="finalGameScore" class="font-extrabold text-2xl text-emerald-400">0</span> Poin</p>
+                        <div class="flex flex-wrap justify-center gap-3">
+                            <button onclick="startGame()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold px-6 py-3 rounded-2xl btn-3d">
+                                <i class="fa-solid fa-rotate-right mr-1"></i> Main Lagi
+                            </button>
+                            <button onclick="switchTab('kuis')" class="bg-emerald-500 hover:bg-emerald-400 text-slate-900 font-extrabold px-6 py-3 rounded-2xl btn-3d">
+                                Lanjut ke Kuis <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: KUIS LATIHAN ==================== -->
+        <section id="tab-kuis" class="tab-content">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-purple-200">
+                <div class="flex items-center justify-between mb-6 border-b pb-4">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-purple-700 bg-purple-100 px-3 py-1 rounded-full">Latihan Mandiri</span>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">Kuis Latihan Interaktif</h2>
+                    </div>
+                    <div class="text-sm font-bold text-purple-700 bg-purple-50 px-4 py-2 rounded-xl border border-purple-200">
+                        Soal <span id="quizNumber">1</span> / 5
+                    </div>
+                </div>
+
+                <div id="quizBody">
+                    <div class="bg-purple-50 p-5 rounded-2xl border border-purple-200 mb-5">
+                        <p id="quizQuestion" class="text-lg sm:text-xl font-bold text-slate-800">Memuat pertanyaan...</p>
+                    </div>
+
+                    <div id="quizOptions" class="space-y-3 mb-5">
+                        <!-- Pilihan jawaban -->
+                    </div>
+
+                    <div id="quizExplanation" class="hidden p-4 rounded-2xl mb-5 text-sm font-semibold"></div>
+
+                    <div class="flex justify-between items-center">
+                        <button onclick="resetQuiz()" class="text-slate-500 hover:text-slate-700 text-sm font-bold">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Ulangi Kuis
+                        </button>
+                        <button id="nextQuizBtn" onclick="nextQuizQuestion()" class="hidden bg-purple-600 hover:bg-purple-500 text-white font-bold px-6 py-3 rounded-2xl shadow btn-3d">
+                            Soal Berikutnya <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 4: EVALUASI AKHIR & KIRIM KE SPREADSHEET ==================== -->
+        <section id="tab-evaluasi" class="tab-content">
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-blue-300">
+                <div class="mb-6 border-b pb-4">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-blue-700 bg-blue-100 px-3 py-1 rounded-full">Penilaian Sumatif</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">Evaluasi Akhir Pembelajaran</h2>
+                    <p class="text-sm text-slate-600">Isi identitasmu dengan lengkap, kerjakan semua soal, lalu klik tombol kirim nilai!</p>
+                </div>
+
+                <!-- Form Identitas Siswa -->
+                <form id="evaluationForm" onsubmit="submitEvaluation(event)">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-sky-50 p-5 rounded-2xl border-2 border-sky-200 mb-6">
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-700 uppercase mb-1">Nama Lengkap Siswa *</label>
+                            <input type="text" id="studentName" required placeholder="Contoh: Budi Santoso" class="w-full px-4 py-2.5 rounded-xl border-2 border-sky-200 focus:border-blue-500 focus:outline-none font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-700 uppercase mb-1">Nomor Absen *</label>
+                            <input type="number" id="studentAbsen" required min="1" max="60" placeholder="Contoh: 12" class="w-full px-4 py-2.5 rounded-xl border-2 border-sky-200 focus:border-blue-500 focus:outline-none font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-extrabold text-slate-700 uppercase mb-1">Kelas *</label>
+                            <select id="studentClass" required class="w-full px-4 py-2.5 rounded-xl border-2 border-sky-200 focus:border-blue-500 focus:outline-none font-semibold bg-white">
+                                <option value="IV-A">Kelas IV-A</option>
+                                <option value="IV-B">Kelas IV-B</option>
+                                <option value="IV-C">Kelas IV-C</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Daftar Soal Evaluasi -->
+                    <div id="evalQuestionsContainer" class="space-y-5 mb-8">
+                        <!-- Soal dirender lewat JS -->
+                    </div>
+
+                    <!-- Tombol Kirim -->
+                    <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div class="text-xs text-slate-600">
+                            <i class="fa-solid fa-circle-info text-blue-600 mr-1"></i>
+                            Pastikan semua soal sudah dijawab sebelum mengirim evaluasi.
+                        </div>
+                        <button type="submit" id="submitEvalBtn" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white font-extrabold px-8 py-3.5 rounded-2xl shadow-lg btn-3d flex items-center justify-center gap-2 text-base">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Selesai & Kirim Nilai</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Hasil Evaluasi -->
+                <div id="evalResultCard" class="hidden mt-6 bg-gradient-to-br from-emerald-50 to-teal-100 border-4 border-emerald-400 rounded-3xl p-6 sm:p-8 text-center">
+                    <div class="text-6xl mb-3">🎉</div>
+                    <h3 class="text-2xl sm:text-3xl font-extrabold text-emerald-900 mb-1">Hebat! Evaluasi Selesai</h3>
+                    <p id="resStudentInfo" class="text-emerald-800 font-bold mb-4"></p>
+
+                    <div class="inline-block bg-white px-8 py-4 rounded-2xl shadow-md border-2 border-emerald-300 mb-4">
+                        <div class="text-xs font-extrabold uppercase text-slate-500">Nilai Akhir Kamu</div>
+                        <div id="resScoreValue" class="text-5xl font-extrabold text-blue-600 my-1">100</div>
+                        <div id="resPredicate" class="text-sm font-bold text-emerald-600">Sangat Baik (Predikat A)</div>
+                    </div>
+
+                    <div id="spreadsheetSendLog" class="max-w-lg mx-auto p-3.5 rounded-xl text-sm font-bold mb-5 bg-white/80 text-slate-700 border border-emerald-300">
+                        Menyiapkan pengiriman ke Google Spreadsheet...
+                    </div>
+
+                    <button onclick="resetEvaluation()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-6 py-2.5 rounded-xl shadow btn-3d">
+                        Kerjakan Ulang / Siswa Berikutnya
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-800 text-slate-300 py-5 text-center text-xs mt-10">
+        <div class="max-w-5xl mx-auto px-4">
+            <p class="font-bold text-white mb-1">Media Pembelajaran Interaktif IPAS Kelas IV SD</p>
+            <p>Dapat diakses melalui Smartphone, Tablet, maupun Laptop • Terintegrasi Google Spreadsheet & Google Dokumen</p>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL PENGATURAN GURU & PANDUAN LENGKAP ==================== -->
+    <div id="teacherModal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden border-4 border-amber-400">
+            <!-- Header Modal -->
+            <div class="bg-amber-400 px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2 text-slate-900">
+                    <i class="fa-solid fa-chalkboard-user text-2xl"></i>
+                    <h2 class="text-xl font-extrabold">Panel Guru: Integrasi & Panduan Lengkap</h2>
+                </div>
+                <button onclick="closeTeacherModal()" class="bg-slate-900/15 hover:bg-slate-900/25 w-9 h-9 rounded-full flex items-center justify-center font-bold text-slate-900">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Navigasi Tab di dalam Modal -->
+            <div class="bg-amber-100 px-4 py-2 flex overflow-x-auto gap-2 border-b border-amber-200">
+                <button onclick="switchGuideTab('setting')" id="gTab-setting" class="g-tab-btn bg-slate-900 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">
+                    1. Atur URL Web App
+                </button>
+                <button onclick="switchGuideTab('gas')" id="gTab-gas" class="g-tab-btn bg-white text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">
+                    2. Kode Google Apps Script
+                </button>
+                <button onclick="switchGuideTab('sheet')" id="gTab-sheet" class="g-tab-btn bg-white text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">
+                    3. Panduan Spreadsheet
+                </button>
+                <button onclick="switchGuideTab('docs')" id="gTab-docs" class="g-tab-btn bg-white text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">
+                    4. Integrasi Google Dokumen
+                </button>
+                <button onclick="switchGuideTab('device')" id="gTab-device" class="g-tab-btn bg-white text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap">
+                    5. Panduan HP & Laptop
+                </button>
+            </div>
+
+            <!-- Isi Modal (Scrollable) -->
+            <div class="p-6 overflow-y-auto space-y-6 text-sm text-slate-700 leading-relaxed">
+
+                <!-- 1. PENGATURAN URL WEB APP -->
+                <div id="guide-setting" class="guide-pane">
+                    <h3 class="text-lg font-extrabold text-slate-900 mb-2">🔗 Hubungkan Aplikasi ke Google Spreadsheet</h3>
+                    <p class="mb-4">Tempelkan <strong>URL Web App</strong> dari Google Apps Script di bawah ini agar setiap kali siswa menyelesaikan Evaluasi Akhir, nilainya otomatis tercatat ke Google Spreadsheet Anda.</p>
+
+                    <div class="bg-slate-50 p-4 rounded-2xl border-2 border-slate-200 mb-4">
+                        <label class="block font-extrabold text-xs uppercase text-slate-600 mb-1.5">URL Web App Google Apps Script:</label>
+                        <input type="url" id="webAppUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:outline-none font-mono text-xs mb-3">
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="saveWebAppUrl()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-5 py-2.5 rounded-xl shadow">
+                                <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan URL Web App
+                            </button>
+                            <button onclick="testWebAppConnection()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-5 py-2.5 rounded-xl shadow">
+                                <i class="fa-solid fa-vial mr-1"></i> Kirim Data Uji Coba
+                            </button>
+                            <button onclick="clearWebAppUrl()" class="bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-4 py-2.5 rounded-xl">
+                                Hapus URL
+                            </button>
+                        </div>
+                        <div id="urlSaveFeedback" class="mt-3 font-bold text-xs"></div>
+                    </div>
+
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-xl text-xs">
+                        <strong>Catatan:</strong> URL yang Anda simpan akan tersimpan di browser perangkat ini (<code>localStorage</code>). Anda juga dapat menanamkan URL secara permanen di dalam kode HTML pada variabel <code>DEFAULT_WEB_APP_URL</code> sebelum membagikan file HTML ke siswa.
+                    </div>
+                </div>
+
+                <!-- 2. KODE GOOGLE APPS SCRIPT -->
+                <div id="guide-gas" class="guide-pane hidden">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-lg font-extrabold text-slate-900">📜 Kode Google Apps Script (Backend Spreadsheet)</h3>
+                        <button onclick="copyGasCode()" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1">
+                            <i class="fa-regular fa-copy"></i> <span id="copyGasText">Salin Kode</span>
+                        </button>
+                    </div>
+                    <p class="mb-3">Salin seluruh kode di bawah ini ke dalam <strong>Ekstensi &gt; Apps Script</strong> di Google Spreadsheet Anda:</p>
+
+                    <pre id="gasCodeBlock" class="bg-slate-900 text-emerald-300 p-4 rounded-2xl text-xs font-mono overflow-x-auto leading-relaxed">function doPost(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    
+    // Buat header otomatis jika baris pertama masih kosong
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow([
+        "Waktu Pengiriman",
+        "Nama Siswa",
+        "Nomor Absen",
+        "Kelas",
+        "Jumlah Benar",
+        "Total Soal",
+        "Nilai Akhir",
+        "Predikat"
+      ]);
+      sheet.getRange(1, 1, 1, 8).setFontWeight("bold").setBackground("#d9ead3");
+    }
+
+    var data = JSON.parse(e.postData.contents);
+    var waktu = Utilities.formatDate(new Date(), "Asia/Jakarta", "dd/MM/yyyy HH:mm:ss");
+
+    sheet.appendRow([
+      waktu,
+      data.nama || "-",
+      data.absen || "-",
+      data.kelas || "-",
+      data.benar || 0,
+      data.totalSoal || 0,
+      data.nilai || 0,
+      data.predikat || "-"
+    ]);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "success", message: "Data berhasil disimpan!" }))
+      .setMimeType(ContentService.MimeType.JSON);
+
+  } catch (error) {
+    return ContentService
+      .createTextOutput(JSON.stringify({ status: "error", message: error.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet(e) {
+  return ContentService
+    .createTextOutput("Web App Evaluasi IPAS Kelas IV SD Aktif!")
+    .setMimeType(ContentService.MimeType.TEXT);
+}</pre>
+                </div>
+
+                <!-- 3. PANDUAN MEMBUAT GOOGLE SPREADSHEET -->
+                <div id="guide-sheet" class="guide-pane hidden space-y-3">
+                    <h3 class="text-lg font-extrabold text-slate-900">📊 Panduan Membuat & Men-deploy Google Spreadsheet</h3>
+                    <ol class="list-decimal pl-5 space-y-2.5">
+                        <li>Buka <strong>Google Drive</strong> (<a href="https://drive.google.com" target="_blank" class="text-blue-600 underline">drive.google.com</a>) dan login dengan akun Google Anda.</li>
+                        <li>Klik tombol <strong>+ Baru (New)</strong> &rarr; pilih <strong>Google Spreadsheet</strong> &rarr; <strong>Spreadsheet kosong</strong>.</li>
+                        <li>Beri nama file spreadsheet di pojok kiri atas, misalnya: <code>Rekap Nilai IPAS Kelas IV SD</code>.</li>
+                        <li>Klik menu <strong>Ekstensi (Extensions)</strong> di bagian atas &rarr; pilih <strong>Apps Script</strong>.</li>
+                        <li>Hapus semua kode bawaan (<code>function myFunction()...</code>), lalu tempelkan kode dari tab <strong>"2. Kode Google Apps Script"</strong>.</li>
+                        <li>Klik ikon <strong>Simpan (Save / Ctrl+S)</strong> dan beri nama proyek, misalnya <code>API Nilai Siswa</code>.</li>
+                        <li>Klik tombol biru <strong>Terapkan (Deploy)</strong> di pojok kanan atas &rarr; pilih <strong>Deployment baru (New deployment)</strong>.</li>
+                        <li>Klik ikon roda gigi di samping "Pilih jenis" &rarr; pilih <strong>Aplikasi web (Web app)</strong>.</li>
+                        <li>Atur konfigurasi berikut (<strong>SANGAT PENTING</strong>):
+                            <ul class="list-disc pl-5 mt-1 bg-amber-50 p-3 rounded-xl border border-amber-200">
+                                <li><strong>Deskripsi:</strong> <code>Evaluasi Kelas 4</code></li>
+                                <li><strong>Jalankan sebagai (Execute as):</strong> <code>Saya (Me)</code></li>
+                                <li><strong>Yang memiliki akses (Who has access):</strong> <code>Siapa saja (Anyone)</code></li>
+                            </ul>
+                        </li>
+                        <li>Klik <strong>Terapkan (Deploy)</strong> &rarr; klik <strong>Izinkan akses (Authorize access)</strong> &rarr; pilih akun Google Anda &rarr; klik <strong>Lanjutan (Advanced)</strong> &rarr; klik <strong>Buka API Nilai Siswa (tidak aman)</strong> &rarr; klik <strong>Izinkan (Allow)</strong>.</li>
+                        <li>Salin <strong>URL Aplikasi Web</strong> yang muncul (berakhiran <code>/exec</code>), lalu tempelkan di tab <strong>"1. Atur URL Web App"</strong>.</li>
+                    </ol>
+                </div>
+
+                <!-- 4. PANDUAN INTEGRASI GOOGLE DOKUMEN -->
+                <div id="guide-docs" class="guide-pane hidden space-y-3">
+                    <h3 class="text-lg font-extrabold text-slate-900">📄 Panduan Integrasi dengan Google Dokumen (Laporan & Sertifikat)</h3>
+                    <p>Anda dapat menghubungkan hasil nilai di Google Spreadsheet ke <strong>Google Dokumen</strong> untuk mencetak Laporan Hasil Belajar atau Piagam Penghargaan Siswa secara otomatis:</p>
+
+                    <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 space-y-2">
+                        <h4 class="font-bold text-emerald-900">Cara 1: Menyematkan Tabel Nilai Live ke Google Dokumen</h4>
+                        <ol class="list-decimal pl-5 space-y-1">
+                            <li>Buka Google Spreadsheet yang berisi nilai siswa, blok tabel dari kolom <code>Waktu Pengiriman</code> sampai <code>Predikat</code>, lalu tekan <strong>Ctrl + C</strong>.</li>
+                            <li>Buka <strong>Google Dokumen</strong> baru (<a href="https://docs.google.com" target="_blank" class="text-blue-600 underline">docs.google.com</a>) untuk membuat Laporan Evaluasi Kelas.</li>
+                            <li>Tekan <strong>Ctrl + V</strong> di dalam Google Dokumen.</li>
+                            <li>Pilih opsi <strong>"Tautkan ke spreadsheet" (Link to spreadsheet)</strong> lalu klik <strong>Tempel</strong>.</li>
+                            <li>Setiap kali ada siswa baru mengirim nilai, cukup klik tombol <strong>Perbarui (Update)</strong> pada tabel di Google Dokumen untuk menyinkronkan data terbaru!</li>
+                        </ol>
+                    </div>
+
+                    <div class="bg-indigo-50 p-4 rounded-2xl border border-indigo-200 space-y-2">
+                        <h4 class="font-bold text-indigo-900">Cara 2: Cetak Sertifikat / Lembar Hasil Individu (Autocrat)</h4>
+                        <ol class="list-decimal pl-5 space-y-1">
+                            <li>Buat template piagam di Google Dokumen dengan tag: <code>&lt;&lt;Nama Siswa&gt;&gt;</code>, <code>&lt;&lt;Kelas&gt;&gt;</code>, <code>&lt;&lt;Nilai Akhir&gt;&gt;</code>, dan <code>&lt;&lt;Predikat&gt;&gt;</code>.</li>
+                            <li>Di Google Spreadsheet, buka menu <strong>Ekstensi &gt; Add-on &gt; Dapatkan add-on</strong>, lalu pasang <strong>Autocrat</strong>.</li>
+                            <li>Jalankan Autocrat dan hubungkan kolom Spreadsheet ke template Google Dokumen tersebut agar setiap siswa otomatis mendapatkan file PDF/Dokumen hasil evaluasinya.</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- 5. PANDUAN PENGGUNAAN MELALUI HP & LAPTOP -->
+                <div id="guide-device" class="guide-pane hidden space-y-4">
+                    <h3 class="text-lg font-extrabold text-slate-900">📱💻 Panduan Penggunaan Melalui HP & Laptop</h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-sky-50 p-4 rounded-2xl border border-sky-200">
+                            <h4 class="font-extrabold text-sky-900 text-base mb-2"><i class="fa-solid fa-laptop mr-1"></i> Menggunakan Laptop / Komputer</h4>
+                            <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+                                <li>Simpan file ini dengan nama <code>media-ipas-kelas4.html</code>.</li>
+                                <li>Klik ganda (double click) file tersebut; aplikasi akan langsung terbuka di browser (Google Chrome, Edge, atau Firefox).</li>
+                                <li>Atau unggah file HTML ke layanan gratis seperti <strong>Google Sites</strong>, <strong>GitHub Pages</strong>, atau <strong>Netlify</strong> agar bisa diakses lewat tautan (link) tanpa perlu mengunduh file.</li>
+                                <li>Pastikan laptop terhubung ke internet saat siswa menekan tombol <strong>Selesai &amp; Kirim Nilai</strong>.</li>
+                            </ul>
+                        </div>
+
+                        <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200">
+                            <h4 class="font-extrabold text-amber-900 text-base mb-2"><i class="fa-solid fa-mobile-screen-button mr-1"></i> Menggunakan HP (Android / iPhone)</h4>
+                            <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm">
+                                <li><strong>Via Tautan Web (Disarankan):</strong> Guru membagikan link aplikasi melalui grup WhatsApp kelas. Siswa cukup mengetuk link tersebut di HP, dan tampilan otomatis menyesuaikan layar HP.</li>
+                                <li><strong>Via File Langsung di HP:</strong> Jika dikirim berupa file <code>.html</code> di WhatsApp, ketuk file lalu pilih buka dengan <strong>Chrome</strong> atau <strong>HTML Viewer / Browser</strong>.</li>
+                                <li>Gunakan posisi layar tegak (Portrait) atau mendatar (Landscape) dengan nyaman; semua tombol dirancang besar agar mudah disentuh jari anak-anak.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="bg-slate-100 px-6 py-3 flex justify-end border-t">
+                <button onclick="closeTeacherModal()" class="bg-slate-800 hover:bg-slate-700 text-white font-bold px-6 py-2 rounded-xl">
+                    Tutup Panduan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PESAN NOTIFIKASI KUSTOM (PENGGANTI ALERT) -->
+    <div id="toastModal" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-5 py-4 rounded-2xl shadow-2xl border-2 border-sky-400 flex items-center gap-3 transition-all">
+        <div id="toastIcon" class="text-2xl text-amber-400"><i class="fa-solid fa-bell"></i></div>
+        <div id="toastMessage" class="text-sm font-bold">Pesan notifikasi</div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT LOGIKA APLIKASI ==================== -->
+    <script>
+        // ==========================================
+        // 1. KONFIGURASI URL GOOGLE APPS SCRIPT
+        // ==========================================
+        // Guru dapat menempelkan URL Web App default di bawah ini jika ingin dibagikan permanen:
+        const DEFAULT_WEB_APP_URL = "";
+
+        function getWebAppUrl() {
+            return localStorage.getItem("ipas_kelas4_webapp_url") || DEFAULT_WEB_APP_URL;
+        }
+
+        function updateSpreadsheetBadge() {
+            const url = getWebAppUrl();
+            const badge = document.getElementById("spreadsheetStatusBadge");
+            if (url && url.startsWith("http")) {
+                badge.className = "inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300";
+                badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span><span>Status Spreadsheet: TERHUBUNG (Siap merekam nilai siswa)</span>`;
+            } else {
+                badge.className = "inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300";
+                badge.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span><span>Status Spreadsheet: Belum diatur (Klik "Menu Guru & Panduan")</span>`;
+            }
+        }
+
+        // ==========================================
+        // 2. EFEK SUARA INTERAKTIF (TONE.JS)
+        // ==========================================
+        let soundEnabled = true;
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById("soundIcon");
+            const btn = document.getElementById("soundBtn");
+            if (soundEnabled) {
+                icon.className = "fa-solid fa-volume-high";
+                btn.querySelector("span").textContent = "Suara: ON";
+                playTone("C5", "16n");
+            } else {
+                icon.className = "fa-solid fa-volume-xmark";
+                btn.querySelector("span").textContent = "Suara: OFF";
+            }
+        }
+
+        function playTone(note, duration = "16n") {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== "running") {
+                    Tone.start();
+                }
+                const synth = new Tone.Synth().toDestination();
+                synth.triggerAttackRelease(note, duration);
+            } catch (e) {
+                // Abaikan jika browser memblokir audio sebelum interaksi pertama
+            }
+        }
+
+        function playSuccessSound() {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== "running") Tone.start();
+                const synth = new Tone.Synth().toDestination();
+                const now = Tone.now();
+                synth.triggerAttackRelease("C5", "16n", now);
+                synth.triggerAttackRelease("E5", "16n", now + 0.1);
+                synth.triggerAttackRelease("G5", "8n", now + 0.2);
+            } catch (e) {}
+        }
+
+        function playErrorSound() {
+            if (!soundEnabled) return;
+            try {
+                if (Tone.context.state !== "running") Tone.start();
+                const synth = new Tone.Synth().toDestination();
+                synth.triggerAttackRelease("G3", "8n");
+            } catch (e) {}
+        }
+
+        // Notifikasi Toast Pengganti Alert
+        function showToast(msg, type = "info") {
+            const toast = document.getElementById("toastModal");
+            const toastMsg = document.getElementById("toastMessage");
+            const toastIcon = document.getElementById("toastIcon");
+
+            toastMsg.textContent = msg;
+            if (type === "success") {
+                toastIcon.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
+            } else if (type === "error") {
+                toastIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-rose-400"></i>';
+            } else {
+                toastIcon.innerHTML = '<i class="fa-solid fa-circle-info text-sky-400"></i>';
+            }
+
+            toast.classList.remove("hidden");
+            setTimeout(() => {
+                toast.classList.add("hidden");
+            }, 3500);
+        }
+
+        // ==========================================
+        // 3. NAVIGASI TAB UTAMA
+        // ==========================================
+        function switchTab(tabId) {
+            playTone("E5", "32n");
+            document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+            document.getElementById("tab-" + tabId).classList.add("active");
+
+            document.querySelectorAll(".nav-btn").forEach(btn => {
+                btn.classList.remove("bg-white", "text-blue-700", "shadow-sm");
+                btn.classList.add("text-white", "hover:bg-white/15");
+            });
+
+            const activeBtn = document.getElementById("nav-" + tabId);
+            activeBtn.classList.remove("text-white", "hover:bg-white/15");
+            activeBtn.classList.add("bg-white", "text-blue-700", "shadow-sm");
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // ==========================================
+        // 4. LOGIKA MATERI INTERAKTIF
+        // ==========================================
+        function showMateriSub(sub) {
+            playTone("D5", "32n");
+            const energiDiv = document.getElementById("materi-energi");
+            const airDiv = document.getElementById("materi-air");
+            const btnEnergi = document.getElementById("subBtn-energi");
+            const btnAir = document.getElementById("subBtn-air");
+
+            if (sub === "energi") {
+                energiDiv.classList.remove("hidden");
+                airDiv.classList.add("hidden");
+                btnEnergi.className = "bg-emerald-600 text-white px-4 py-2 rounded-xl font-bold text-sm shadow";
+                btnAir.className = "bg-slate-200 text-slate-700 px-4 py-2 rounded-xl font-bold text-sm";
+            } else {
+                energiDiv.classList.add("hidden");
+                airDiv.classList.remove("hidden");
+                btnAir.className = "bg-sky-600 text-white px-4 py-2 rounded-xl font-bold text-sm shadow";
+                btnEnergi.className = "bg-slate-200 text-slate-700 px-4 py-2 rounded-xl font-bold text-sm";
+            }
+        }
+
+        const energyData = {
+            kipas: {
+                icon: "🌀",
+                title: "Kipas Angin",
+                formula: "Energi Listrik ➔ Energi Gerak",
+                desc: "Saat kabel kipas angin dicolokkan ke stopkontak, arus listrik memutar motor di dalam kipas sehingga baling-baling bergerak dan menghasilkan angin sejuk."
+            },
+            setrika: {
+                icon: "♨️",
+                title: "Setrika Listrik",
+                formula: "Energi Listrik ➔ Energi Panas",
+                desc: "Elemen pemanas di dalam setrika mengubah energi listrik menjadi energi panas sehingga pakaian yang kusut menjadi rapi."
+            },
+            senter: {
+                icon: "🔦",
+                title: "Lampu Senter",
+                formula: "Energi Kimia (Baterai) ➔ Energi Listrik ➔ Energi Cahaya",
+                desc: "Baterai menyimpan energi kimia. Saat tombol senter ditekan, energi kimia berubah menjadi listrik dan menyalakan lampu."
+            },
+            fotosintesis: {
+                icon: "🌱",
+                title: "Fotosintesis Tumbuhan",
+                formula: "Energi Cahaya Matahari ➔ Energi Kimia",
+                desc: "Tumbuhan hijau menyerap cahaya matahari untuk mengolah air dan karbon dioksida menjadi makanan (energi kimia) dan oksigen."
+            }
+        };
+
+        function inspectEnergy(key) {
+            playSuccessSound();
+            const item = energyData[key];
+            document.getElementById("energyIcon").textContent = item.icon;
+            document.getElementById("energyTitle").textContent = item.title;
+            document.getElementById("energyFormula").textContent = item.formula;
+            document.getElementById("energyDesc").textContent = item.desc;
+        }
+
+        const waterStages = {
+            1: {
+                title: "1. Evaporasi (Penguapan)",
+                desc: "Air di laut, sungai, dan danau menguap ke udara karena terkena panas sinar matahari. Uap air tersebut naik menuju atmosfer."
+            },
+            2: {
+                title: "2. Kondensasi (Pengembunan)",
+                desc: "Di tempat yang tinggi dan dingin, uap air berubah menjadi titik-titik air kecil yang berkumpul membentuk gumpalan awan."
+            },
+            3: {
+                title: "3. Presipitasi (Turunnya Hujan)",
+                desc: "Ketika awan sudah terlalu berat dan penuh dengan titik-titik air, air tersebut jatuh kembali ke permukaan bumi sebagai hujan."
+            },
+            4: {
+                title: "4. Infiltrasi (Penyerapan ke Tanah)",
+                desc: "Air hujan yang jatuh ke bumi meresap ke dalam pori-pori tanah menjadi cadangan air tanah dan mengalir kembali ke sungai serta laut."
+            }
+        };
+
+        function inspectWater(step) {
+            playTone("G5", "16n");
+            document.getElementById("waterTitle").textContent = waterStages[step].title;
+            document.getElementById("waterDesc").textContent = waterStages[step].desc;
+        }
+
+        // ==========================================
+        // 5. PERMAINAN EDUKATIF (MINI GAME)
+        // ==========================================
+        const gameQuestions = [
+            { emoji: "🎸", name: "Gitar yang Dipetik", correct: "Energi Gerak ➔ Energi Bunyi", options: ["Energi Gerak ➔ Energi Bunyi", "Energi Panas ➔ Energi Cahaya", "Energi Listrik ➔ Energi Kimia", "Energi Bunyi ➔ Energi Listrik"] },
+            { emoji: "🍚", name: "Penanak Nasi (Rice Cooker)", correct: "Energi Listrik ➔ Energi Panas", options: ["Energi Listrik ➔ Energi Gerak", "Energi Listrik ➔ Energi Panas", "Energi Cahaya ➔ Energi Panas", "Energi Kimia ➔ Energi Bunyi"] },
+            { emoji: "📺", name: "Televisi Menyala", correct: "Energi Listrik ➔ Cahaya & Bunyi", options: ["Energi Listrik ➔ Cahaya & Bunyi", "Energi Gerak ➔ Cahaya & Panas", "Energi Panas ➔ Energi Listrik", "Energi Kimia ➔ Energi Gerak"] },
+            { emoji: "☀️", name: "Panel Surya di Atap Rumah", correct: "Energi Cahaya ➔ Energi Listrik", options: ["Energi Listrik ➔ Energi Cahaya", "Energi Cahaya ➔ Energi Listrik", "Energi Angin ➔ Energi Panas", "Energi Bunyi ➔ Energi Listrik"] },
+            { emoji: "🚗", name: "Mobil Berjalan (Bensin)", correct: "Energi Kimia ➔ Energi Gerak", options: ["Energi Cahaya ➔ Energi Gerak", "Energi Bunyi ➔ Energi Kimia", "Energi Kimia ➔ Energi Gerak", "Energi Listrik ➔ Energi Bunyi"] },
+            { emoji: "🔔", name: "Bel Sekolah Berbunyi", correct: "Energi Listrik ➔ Energi Bunyi", options: ["Energi Panas ➔ Energi Bunyi", "Energi Listrik ➔ Energi Bunyi", "Energi Cahaya ➔ Energi Gerak", "Energi Kimia ➔ Energi Panas"] }
+        ];
+
+        let currentGameIndex = 0;
+        let gameScore = 0;
+        let gameLives = 3;
+        let gameLocked = false;
+
+        function startGame() {
+            playSuccessSound();
+            currentGameIndex = 0;
+            gameScore = 0;
+            gameLives = 3;
+            gameLocked = false;
+
+            document.getElementById("gameScore").textContent = gameScore;
+            updateLivesUI();
+
+            document.getElementById("gameStartScreen").classList.add("hidden");
+            document.getElementById("gameEndScreen").classList.add("hidden");
+            document.getElementById("gamePlayScreen").classList.remove("hidden");
+
+            loadGameRound();
+        }
+
+        function updateLivesUI() {
+            document.getElementById("gameLives").textContent = "❤️".repeat(Math.max(0, gameLives)) + "🖤".repeat(Math.max(0, 3 - gameLives));
+        }
+
+        function loadGameRound() {
+            if (currentGameIndex >= gameQuestions.length || gameLives <= 0) {
+                endGame();
+                return;
+            }
+            gameLocked = false;
+            const q = gameQuestions[currentGameIndex];
+            document.getElementById("gameRound").textContent = currentGameIndex + 1;
+            document.getElementById("gameItemEmoji").textContent = q.emoji;
+            document.getElementById("gameItemName").textContent = q.name;
+            document.getElementById("gameFeedback").textContent = "";
+
+            const optionsContainer = document.getElementById("gameOptions");
+            optionsContainer.innerHTML = "";
+
+            q.options.forEach(opt => {
+                const btn = document.createElement("button");
+                btn.className = "bg-white/15 hover:bg-amber-400 hover:text-slate-900 border-2 border-white/30 font-bold py-3.5 px-4 rounded-2xl transition text-sm sm:text-base";
+                btn.textContent = opt;
+                btn.onclick = () => checkGameAnswer(opt, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function checkGameAnswer(selected, btnElement) {
+            if (gameLocked) return;
+            gameLocked = true;
+
+            const q = gameQuestions[currentGameIndex];
+            const feedback = document.getElementById("gameFeedback");
+
+            if (selected === q.correct) {
+                playSuccessSound();
+                gameScore += 20;
+                document.getElementById("gameScore").textContent = gameScore;
+                btnElement.className = "bg-emerald-500 text-slate-950 border-2 border-emerald-300 font-extrabold py-3.5 px-4 rounded-2xl text-sm sm:text-base";
+                feedback.innerHTML = `<span class="text-emerald-300">✨ Benar Sekali! +20 Poin</span>`;
+            } else {
+                playErrorSound();
+                gameLives--;
+                updateLivesUI();
+                btnElement.className = "bg-rose-500 text-white border-2 border-rose-300 font-extrabold py-3.5 px-4 rounded-2xl text-sm sm:text-base";
+                feedback.innerHTML = `<span class="text-rose-300">❌ Kurang tepat! Jawaban: ${q.correct}</span>`;
+            }
+
+            setTimeout(() => {
+                currentGameIndex++;
+                loadGameRound();
+            }, 1300);
+        }
+
+        function endGame() {
+            document.getElementById("gamePlayScreen").classList.add("hidden");
+            document.getElementById("gameEndScreen").classList.remove("hidden");
+            document.getElementById("finalGameScore").textContent = gameScore;
+        }
+
+        // ==========================================
+        // 6. KUIS LATIHAN INTERAKTIF
+        // ==========================================
+        const quizData = [
+            {
+                q: "Sumber energi utama dan terbesar bagi seluruh makhluk hidup di bumi adalah...",
+                options: ["Baterai", "Matahari", "Listrik PLN", "Minyak Bumi"],
+                answer: 1,
+                explanation: "Matahari adalah sumber energi panas dan cahaya terbesar di bumi yang membantu tumbuhan berfotosintesis dan menggerakkan siklus air."
+            },
+            {
+                q: "Perubahan energi yang terjadi pada blender saat digunakan membuat jus buah adalah...",
+                options: ["Energi listrik menjadi energi panas", "Energi listrik menjadi energi gerak", "Energi gerak menjadi energi cahaya", "Energi kimia menjadi energi bunyi"],
+                answer: 1,
+                explanation: "Pisau di dalam blender berputar (bergerak) karena dialiri energi listrik."
+            },
+            {
+                q: "Proses penguapan air laut dan sungai akibat panas sinar matahari disebut...",
+                options: ["Kondensasi", "Presipitasi", "Evaporasi", "Infiltrasi"],
+                answer: 2,
+                explanation: "Evaporasi adalah proses penguapan air dari permukaan bumi menuju atmosfer."
+            },
+            {
+                q: "Saat kita makan nasi dan lauk, tubuh kita mendapatkan energi kimia yang kemudian diubah menjadi...",
+                options: ["Energi gerak dan panas tubuh", "Energi listrik", "Energi cahaya", "Energi nuklir"],
+                answer: 0,
+                explanation: "Makanan mengandung energi kimia yang diolah tubuh agar kita kuat bergerak, berlari, dan menjaga suhu tubuh tetap hangat."
+            },
+            {
+                q: "Kegiatan berikut yang dapat membantu proses infiltrasi (penyerapan air hujan ke tanah) adalah...",
+                options: ["Menutup seluruh halaman dengan beton", "Menanam pohon dan membuat lubang biopori", "Membuang sampah ke selokan", "Menebang pohon di hutan secara liar"],
+                answer: 1,
+                explanation: "Akar pohon dan lubang biopori membantu air hujan meresap ke dalam tanah sehingga mencegah banjir dan kekeringan."
+            }
+        ];
+
+        let currentQuizIdx = 0;
+        let quizAnswered = false;
+
+        function renderQuiz() {
+            quizAnswered = false;
+            const item = quizData[currentQuizIdx];
+            document.getElementById("quizNumber").textContent = currentQuizIdx + 1;
+            document.getElementById("quizQuestion").textContent = item.q;
+            document.getElementById("quizExplanation").classList.add("hidden");
+            document.getElementById("nextQuizBtn").classList.add("hidden");
+
+            const optBox = document.getElementById("quizOptions");
+            optBox.innerHTML = "";
+
+            const letters = ["A", "B", "C", "D"];
+            item.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-purple-400 hover:bg-purple-50 font-bold text-slate-700 transition flex items-center gap-3";
+                btn.innerHTML = `<span class="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-extrabold shrink-0">${letters[idx]}</span><span>${opt}</span>`;
+                btn.onclick = () => handleQuizChoice(idx, btn);
+                optBox.appendChild(btn);
+            });
+        }
+
+        function handleQuizChoice(idx, btn) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+
+            const item = quizData[currentQuizIdx];
+            const expBox = document.getElementById("quizExplanation");
+            expBox.classList.remove("hidden");
+
+            if (idx === item.answer) {
+                playSuccessSound();
+                btn.className = "w-full text-left p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 font-bold text-emerald-900 flex items-center gap-3";
+                expBox.className = "p-4 rounded-2xl mb-5 text-sm font-semibold bg-emerald-100 text-emerald-900 border border-emerald-300";
+                expBox.innerHTML = `✅ <strong>Tepat sekali!</strong> ${item.explanation}`;
+            } else {
+                playErrorSound();
+                btn.className = "w-full text-left p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 font-bold text-rose-900 flex items-center gap-3";
+                expBox.className = "p-4 rounded-2xl mb-5 text-sm font-semibold bg-amber-100 text-amber-900 border border-amber-300";
+                expBox.innerHTML = `💡 <strong>Belum tepat.</strong> ${item.explanation}`;
+            }
+
+            const nextBtn = document.getElementById("nextQuizBtn");
+            nextBtn.classList.remove("hidden");
+            if (currentQuizIdx === quizData.length - 1) {
+                nextBtn.innerHTML = `Lanjut ke Evaluasi Akhir <i class="fa-solid fa-award ml-1"></i>`;
+            } else {
+                nextBtn.innerHTML = `Soal Berikutnya <i class="fa-solid fa-arrow-right ml-1"></i>`;
+            }
+        }
+
+        function nextQuizQuestion() {
+            if (currentQuizIdx < quizData.length - 1) {
+                currentQuizIdx++;
+                renderQuiz();
+            } else {
+                switchTab("evaluasi");
+            }
+        }
+
+        function resetQuiz() {
+            currentQuizIdx = 0;
+            renderQuiz();
+        }
+
+        // ==========================================
+        // 7. EVALUASI AKHIR & KIRIM KE SPREADSHEET
+        // ==========================================
+        const evaluationQuestions = [
+            {
+                id: "q1",
+                question: "1. Alat rumah tangga yang mengubah energi listrik menjadi energi panas adalah...",
+                options: ["Kipas angin dan blender", "Setrika listrik dan pemanggang roti", "Radio dan televisi", "Lampu senter dan jam dinding"],
+                answer: 1
+            },
+            {
+                id: "q2",
+                question: "2. Pada pembangkit listrik tenaga air (PLTA), air terjun memutar turbin sehingga menghasilkan listrik. Perubahan energinya adalah...",
+                options: ["Energi gerak ➔ Energi listrik", "Energi panas ➔ Energi gerak", "Energi cahaya ➔ Energi listrik", "Energi kimia ➔ Energi bunyi"],
+                answer: 0
+            },
+            {
+                id: "q3",
+                question: "3. Tumbuhan hijau melakukan fotosintesis pada siang hari dengan mengubah energi cahaya matahari menjadi...",
+                options: ["Energi bunyi", "Energi kimia", "Energi listrik", "Energi angin"],
+                answer: 1
+            },
+            {
+                id: "q4",
+                question: "4. Tahapan siklus air ketika uap air di langit mendingin dan berubah menjadi gumpalan awan disebut...",
+                options: ["Evaporasi", "Infiltrasi", "Kondensasi", "Presipitasi"],
+                answer: 2
+            },
+            {
+                id: "q5",
+                question: "5. Mengapa kita harus menghemat penggunaan energi listrik di rumah?",
+                options: ["Agar tagihan listrik mahal", "Karena sebagian besar pembangkit listrik masih menggunakan bahan bakar fosil yang terbatas", "Supaya lampu cepat rusak", "Agar air hujan tidak turun"],
+                answer: 1
+            }
+        ];
+
+        function renderEvaluationQuestions() {
+            const container = document.getElementById("evalQuestionsContainer");
+            container.innerHTML = "";
+
+            evaluationQuestions.forEach((item, qIndex) => {
+                const card = document.createElement("div");
+                card.className = "bg-slate-50 p-5 rounded-2xl border-2 border-slate-200";
+
+                let optionsHtml = "";
+                item.options.forEach((opt, oIndex) => {
+                    optionsHtml += `
+                        <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 hover:border-blue-400 cursor-pointer transition">
+                            <input type="radio" name="${item.id}" value="${oIndex}" required class="w-4 h-4 text-blue-600 focus:ring-blue-500">
+                            <span class="text-sm sm:text-base font-semibold text-slate-700">${opt}</span>
+                        </label>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <p class="font-bold text-slate-800 text-base sm:text-lg mb-3">${item.question}</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        ${optionsHtml}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        async function submitEvaluation(e) {
+            e.preventDefault();
+
+            const nama = document.getElementById("studentName").value.trim();
+            const absen = document.getElementById("studentAbsen").value.trim();
+            const kelas = document.getElementById("studentClass").value;
+
+            let benar = 0;
+            const totalSoal = evaluationQuestions.length;
+
+            evaluationQuestions.forEach(item => {
+                const selected = document.querySelector(`input[name="${item.id}"]:checked`);
+                if (selected && parseInt(selected.value) === item.answer) {
+                    benar++;
+                }
+            });
+
+            const nilai = Math.round((benar / totalSoal) * 100);
+            let predikat = "Perlu Bimbingan (D)";
+            if (nilai >= 90) predikat = "Sangat Baik (A)";
+            else if (nilai >= 75) predikat = "Baik (B)";
+            else if (nilai >= 60) predikat = "Cukup (C)";
+
+            // Tampilkan Kartu Hasil
+            playSuccessSound();
+            document.getElementById("evaluationForm").classList.add("hidden");
+            const resultCard = document.getElementById("evalResultCard");
+            resultCard.classList.remove("hidden");
+
+            document.getElementById("resStudentInfo").textContent = `${nama} • No. Absen ${absen} • ${kelas}`;
+            document.getElementById("resScoreValue").textContent = nilai;
+            document.getElementById("resPredicate").textContent = `${predikat} (Benar ${benar} dari ${totalSoal} soal)`;
+
+            // Kirim ke Google Spreadsheet
+            const webAppUrl = getWebAppUrl();
+            const logBox = document.getElementById("spreadsheetSendLog");
+
+            if (!webAppUrl || !webAppUrl.startsWith("http")) {
+                logBox.className = "max-w-lg mx-auto p-3.5 rounded-xl text-xs sm:text-sm font-bold mb-5 bg-amber-100 text-amber-900 border border-amber-300";
+                logBox.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Nilai tampil di layar, tetapi <strong>URL Web App Google Spreadsheet belum diatur</strong>. Minta guru mengaturnya di "Menu Guru & Panduan".`;
+                return;
+            }
+
+            logBox.className = "max-w-lg mx-auto p-3.5 rounded-xl text-xs sm:text-sm font-bold mb-5 bg-blue-100 text-blue-900 border border-blue-300";
+            logBox.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-1"></i> Sedang mengirim hasil evaluasi ke Google Spreadsheet...`;
+
+            const payload = {
+                nama: nama,
+                absen: absen,
+                kelas: kelas,
+                benar: benar,
+                totalSoal: totalSoal,
+                nilai: nilai,
+                predikat: predikat
+            };
+
+            try {
+                // Menggunakan mode 'no-cors' agar kompatibel penuh dengan redirect Google Apps Script dari file lokal/web
+                await fetch(webAppUrl, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: {
+                        "Content-Type": "text/plain;charset=utf-8"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                logBox.className = "max-w-lg mx-auto p-3.5 rounded-xl text-xs sm:text-sm font-bold mb-5 bg-emerald-600 text-white shadow";
+                logBox.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> Berhasil! Nilai <strong>${nama}</strong> telah terkirim ke Google Spreadsheet Guru.`;
+                showToast("Nilai berhasil dikirim ke Google Spreadsheet!", "success");
+            } catch (err) {
+                logBox.className = "max-w-lg mx-auto p-3.5 rounded-xl text-xs sm:text-sm font-bold mb-5 bg-rose-100 text-rose-800 border border-rose-300";
+                logBox.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1"></i> Gagal terhubung ke internet/Spreadsheet. Periksa koneksi internet Anda.`;
+                showToast("Gagal mengirim data ke Spreadsheet.", "error");
+            }
+        }
+
+        function resetEvaluation() {
+            document.getElementById("evaluationForm").reset();
+            document.getElementById("evaluationForm").classList.remove("hidden");
+            document.getElementById("evalResultCard").classList.add("hidden");
+        }
+
+        // ==========================================
+        // 8. MODAL GURU & PENGATURAN WEB APP
+        // ==========================================
+        function openTeacherModal() {
+            document.getElementById("webAppUrlInput").value = getWebAppUrl();
+            document.getElementById("teacherModal").classList.remove("hidden");
+        }
+
+        function closeTeacherModal() {
+            document.getElementById("teacherModal").classList.add("hidden");
+        }
+
+        function switchGuideTab(tabName) {
+            document.querySelectorAll(".guide-pane").forEach(p => p.classList.add("hidden"));
+            document.getElementById("guide-" + tabName).classList.remove("hidden");
+
+            document.querySelectorAll(".g-tab-btn").forEach(b => {
+                b.className = "g-tab-btn bg-white text-slate-700 px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap";
+            });
+            document.getElementById("gTab-" + tabName).className = "g-tab-btn bg-slate-900 text-white px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap";
+        }
+
+        function saveWebAppUrl() {
+            const url = document.getElementById("webAppUrlInput").value.trim();
+            const fb = document.getElementById("urlSaveFeedback");
+
+            if (!url.startsWith("https://script.google.com/")) {
+                fb.className = "mt-3 font-bold text-xs text-rose-600";
+                fb.textContent = "❌ URL tidak valid. Pastikan URL diawali dengan https://script.google.com/... dan diakhiri /exec";
+                return;
+            }
+
+            localStorage.setItem("ipas_kelas4_webapp_url", url);
+            updateSpreadsheetBadge();
+            fb.className = "mt-3 font-bold text-xs text-emerald-600";
+            fb.textContent = "✅ URL Web App berhasil disimpan! Sekarang hasil evaluasi siswa akan otomatis masuk ke Spreadsheet.";
+            showToast("URL Web App tersimpan!", "success");
+        }
+
+        function clearWebAppUrl() {
+            localStorage.removeItem("ipas_kelas4_webapp_url");
+            document.getElementById("webAppUrlInput").value = "";
+            updateSpreadsheetBadge();
+            document.getElementById("urlSaveFeedback").textContent = "URL Web App telah dihapus.";
+            showToast("URL Web App dihapus.");
+        }
+
+        async function testWebAppConnection() {
+            const url = document.getElementById("webAppUrlInput").value.trim() || getWebAppUrl();
+            const fb = document.getElementById("urlSaveFeedback");
+
+            if (!url || !url.startsWith("http")) {
+                fb.className = "mt-3 font-bold text-xs text-rose-600";
+                fb.textContent = "❌ Masukkan dan simpan URL Web App terlebih dahulu sebelum uji coba.";
+                return;
+            }
+
+            fb.className = "mt-3 font-bold text-xs text-blue-600";
+            fb.textContent = "⏳ Mengirim data uji coba ke Google Spreadsheet...";
+
+            try {
+                await fetch(url, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        nama: "Siswa Uji Coba (Guru)",
+                        absen: "00",
+                        kelas: "IV-UjiCoba",
+                        benar: 5,
+                        totalSoal: 5,
+                        nilai: 100,
+                        predikat: "Sangat Baik (A)"
+                    })
+                });
+                fb.className = "mt-3 font-bold text-xs text-emerald-600";
+                fb.textContent = "✅ Permintaan terkirim! Silakan periksa Google Spreadsheet Anda, baris data uji coba akan muncul dalam beberapa detik.";
+                showToast("Data uji coba terkirim!", "success");
+            } catch (e) {
+                fb.className = "mt-3 font-bold text-xs text-rose-600";
+                fb.textContent = "❌ Gagal mengirim data uji coba. Periksa koneksi internet.";
+            }
+        }
+
+        function copyGasCode() {
+            const codeText = document.getElementById("gasCodeBlock").innerText;
+            const textarea = document.createElement("textarea");
+            textarea.value = codeText;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand("copy");
+            document.body.removeChild(textarea);
+
+            const label = document.getElementById("copyGasText");
+            label.textContent = "Tersalin!";
+            showToast("Kode Google Apps Script berhasil disalin!", "success");
+            setTimeout(() => { label.textContent = "Salin Kode"; }, 2000);
+        }
+
+        // ==========================================
+        // 9. INISIALISASI SAAT HALAMAN DIMUAT
+        // ==========================================
+        window.onload = function () {
+            updateSpreadsheetBadge();
+            renderQuiz();
+            renderEvaluationQuestions();
+        };
+    </script>
+</body>
+</html>
